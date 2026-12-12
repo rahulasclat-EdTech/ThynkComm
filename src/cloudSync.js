@@ -2,7 +2,7 @@
 // - boot():     before the app renders, pull the latest data from the cloud (and upload anything the cloud lacks)
 // - hydrate():  used at login on a new browser
 // - Any later change to a synced key is pushed to the cloud automatically (debounced).
-// The cloud copy lives in the Supabase table `app_sync`, served through /api/sync.
+// The cloud copy lives in the Supabase table `app_sync`, served through /api/admin?resource=sync.
 
 export const SYNC_KEYS = [
   "msg_templates", "list_templates", "auto_responders", "chatbot_flows",
@@ -36,7 +36,7 @@ async function call(body, creds, ms = 8000) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...creds, ...body }), signal: ctl.signal });
+    const r = await fetch("/api/admin?resource=sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...creds, ...body }), signal: ctl.signal });
     const data = await r.json().catch(() => ({}));
     return { ok: r.ok, status: r.status, data };
   } catch (e) {

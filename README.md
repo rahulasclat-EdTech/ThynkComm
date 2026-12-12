@@ -3,7 +3,7 @@
 ## Cloud sync (new)
 Templates, WhatsApp account, theme, users, branding, auto-responders, chatbot flows, contact groups etc.
 used to live only in each browser's localStorage. They are now also saved to Supabase table `app_sync`
-(via `/api/sync`) and loaded into any browser after login.
+(via `/api/admin?resource=sync`) and loaded into any browser after login.
 
 ### Setup (once)
 1. Supabase -> SQL Editor -> run `supabase/app_sync.sql`.
