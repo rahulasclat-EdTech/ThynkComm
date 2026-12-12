@@ -7,7 +7,7 @@
 //   3. WHATSAPP_TOKEN + PHONE_NUMBER_ID env vars → cron / webhook fallback
 
 const { createClient } = require("@supabase/supabase-js");
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const supabase = createClient(process.env.SUPABASE_URL, (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY));
 
 // ── Phone number normaliser ───────────────────────────────────────────────────
 function normalisePhone(raw) {

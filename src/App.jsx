@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import { hydrate as cloudHydrate, seedMissing as cloudSeed } from "./cloudSync";
+import SyncBadge from "./SyncBadge";
 
 // ── IST date/time formatter — always shows Asia/Kolkata (IST) time ────────────
 function fmtIST(ts, opts = {}) {
@@ -5967,7 +5969,12 @@ function LoginPage({ onLogin }) {
   const login = () => {
     if (!email || !password) { setError("Please enter email and password"); return; }
     setLoading(true); setError("");
-    setTimeout(() => {
+    setTimeout(async () => {
+      // Cloud sync: load the latest users/settings from the cloud first (new browser, other device).
+      const cloud = await cloudHydrate({ email: email.trim(), password });
+      if (cloud.status === 401 && !cloud.bootstrap) {
+        setError("Invalid email or password"); setLoading(false); return;
+      }
       const users     = getUsers();
       const customers = getCustomers();
       const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
@@ -5989,6 +5996,8 @@ function LoginPage({ onLogin }) {
         saveUsers(updatedUsers);
         const updatedUser = { ...user, lastActive: new Date().toISOString() };
         saveSession(updatedUser);
+        cloudSeed();
+        if (cloud.changed) { window.location.reload(); return; } // theme/settings were replaced from the cloud
         onLogin(updatedUser);
       } else {
         setError("Invalid email or password");
@@ -6325,6 +6334,7 @@ export default function App() {
   return (
     <div style={{ display:"flex", height:"100vh", background:C.bg, fontFamily:"'Plus Jakarta Sans','DM Sans','Segoe UI',sans-serif", color:C.text, overflow:"hidden" }}>
       <GlobalStyles />
+      <SyncBadge />
       <div style={{ width:sidebarCollapsed?60:240, background:C.sidebar, borderRight:`1px solid ${C.border}`, display:"flex", flexDirection:"column", transition:"width 0.25s", overflow:"hidden", flexShrink:0 }}>
         <div style={{ padding:"16px 14px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", gap:10 }}>
           <div style={{ width:40, height:40, borderRadius:12, overflow:"hidden", flexShrink:0, cursor:"pointer", border:`2px solid ${C.accent}40` }} onClick={()=>setSidebarCollapsed(!sidebarCollapsed)}>
